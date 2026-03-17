@@ -1,0 +1,108 @@
+# Edge deployment configuration
+deployment:
+  targets:
+    raspberry_pi:
+      platform: "arm64"
+      runtime: "tflite"
+      precision: "int8"
+      batch_size: 1
+      threads: 4
+      memory_limit: "512MB"
+    
+    jetson_nano:
+      platform: "aarch64"
+      runtime: "tensorrt"
+      precision: "fp16"
+      batch_size: 1
+      gpu_memory: "1GB"
+    
+    android:
+      platform: "arm64"
+      runtime: "tflite"
+      precision: "int8"
+      batch_size: 1
+      threads: 2
+    
+    ios:
+      platform: "arm64"
+      runtime: "coreml"
+      precision: "fp16"
+      batch_size: 1
+    
+    industrial_gateway:
+      platform: "x86_64"
+      runtime: "openvino"
+      precision: "fp16"
+      batch_size: 1
+      threads: 8
+
+runtime:
+  tflite:
+    interpreter_options:
+      num_threads: 4
+      use_nnapi: true
+      use_gpu: false
+    optimization:
+      enable: true
+      target_spec:
+        supported_ops: ["TFLITE_BUILTINS"]
+  
+  onnx:
+    providers: ["CPUExecutionProvider"]
+    session_options:
+      intra_op_num_threads: 4
+      inter_op_num_threads: 4
+  
+  coreml:
+    compute_units: "cpu_and_gpu"
+    minimum_deployment_target: "13.0"
+  
+  openvino:
+    device: "CPU"
+    precision: "FP16"
+    num_streams: 4
+  
+  tensorrt:
+    precision: "FP16"
+    max_batch_size: 1
+    max_workspace_size: "1GB"
+
+performance:
+  latency_targets:
+    p50: 10  # ms
+    p95: 20  # ms
+    p99: 50  # ms
+  
+  memory_targets:
+    peak_ram: 100  # MB
+    model_size: 5  # MB
+  
+  energy_targets:
+    per_inference: 0.1  # mJ
+    idle_power: 0.5  # W
+
+monitoring:
+  metrics:
+    - "latency"
+    - "throughput"
+    - "memory_usage"
+    - "cpu_usage"
+    - "temperature"
+  
+  sampling_rate: 1.0  # Hz
+  buffer_size: 1000
+  
+  alerts:
+    latency_threshold: 50  # ms
+    memory_threshold: 200  # MB
+    temperature_threshold: 80  # C
+
+logging:
+  level: "INFO"
+  log_file: "logs/deployment.log"
+  metrics_file: "logs/metrics.json"
+
+output:
+  deployment_dir: "deployments/"
+  configs_dir: "deployments/configs/"
+  scripts_dir: "deployments/scripts/"

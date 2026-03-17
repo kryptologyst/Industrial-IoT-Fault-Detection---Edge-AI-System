@@ -1,0 +1,67 @@
+# Quantization configuration for edge deployment
+model:
+  type: "pytorch"
+  input_dim: 4
+  hidden_dims: [32, 16]
+  dropout_rate: 0.2
+  activation: "relu"
+
+compression:
+  type: "quantization"
+  quantization_bits: 8
+  calibration_samples: 100
+  calibration_method: "minmax"  # or "percentile"
+  symmetric: true
+  per_channel: false
+
+training:
+  epochs: 30
+  batch_size: 32
+  learning_rate: 0.0005  # Lower LR for QAT
+  optimizer: "adam"
+  loss_function: "binary_crossentropy"
+  validation_split: 0.2
+  quantization_aware: true
+  early_stopping:
+    patience: 8
+    monitor: "val_loss"
+    restore_best_weights: true
+
+data:
+  n_samples: 2000
+  fault_rate: 0.15
+  noise_level: 0.05
+  test_size: 0.2
+  random_seed: 42
+  preprocessing:
+    normalize: true
+    scaler: "standard"
+
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "auc"]
+  threshold: 0.5
+  compare_with_baseline: true
+  edge_metrics:
+    latency: true
+    memory_usage: true
+    model_size: true
+
+deployment:
+  target_formats: ["tflite", "onnx"]
+  tflite:
+    quantize: true
+    optimize: true
+  onnx:
+    opset_version: 11
+    optimize: true
+
+logging:
+  level: "INFO"
+  log_file: "logs/quantization.log"
+
+output:
+  model_path: "models/quantized_model.pth"
+  tflite_path: "models/quantized_model.tflite"
+  onnx_path: "models/quantized_model.onnx"
+  results_path: "assets/quantization_results.json"
+  plots_path: "assets/quantization_plots/"

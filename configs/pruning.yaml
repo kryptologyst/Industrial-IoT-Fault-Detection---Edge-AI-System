@@ -1,0 +1,66 @@
+# Pruning configuration for edge deployment
+model:
+  type: "pytorch"
+  input_dim: 4
+  hidden_dims: [32, 16]
+  dropout_rate: 0.2
+  activation: "relu"
+
+compression:
+  type: "pruning"
+  pruning_ratio: 0.3
+  pruning_method: "magnitude"
+  structured: true
+  fine_tune_epochs: 20
+
+training:
+  epochs: 30
+  batch_size: 32
+  learning_rate: 0.0005
+  optimizer: "adam"
+  loss_function: "binary_crossentropy"
+  validation_split: 0.2
+  early_stopping:
+    patience: 8
+    monitor: "val_loss"
+    restore_best_weights: true
+
+data:
+  n_samples: 2000
+  fault_rate: 0.15
+  noise_level: 0.05
+  test_size: 0.2
+  random_seed: 42
+  preprocessing:
+    normalize: true
+    scaler: "standard"
+
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "auc"]
+  threshold: 0.5
+  compare_with_baseline: true
+  edge_metrics:
+    latency: true
+    memory_usage: true
+    model_size: true
+    sparsity: true
+
+deployment:
+  target_formats: ["onnx", "tflite"]
+  onnx:
+    opset_version: 11
+    optimize: true
+  tflite:
+    quantize: false
+    optimize: true
+
+logging:
+  level: "INFO"
+  log_file: "logs/pruning.log"
+
+output:
+  model_path: "models/pruned_model.pth"
+  onnx_path: "models/pruned_model.onnx"
+  tflite_path: "models/pruned_model.tflite"
+  results_path: "assets/pruning_results.json"
+  plots_path: "assets/pruning_plots/"

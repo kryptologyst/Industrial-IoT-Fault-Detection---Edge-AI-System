@@ -1,0 +1,45 @@
+# Baseline model training configuration
+model:
+  type: "pytorch"  # or "tensorflow"
+  input_dim: 4
+  hidden_dims: [32, 16]
+  dropout_rate: 0.2
+  activation: "relu"
+
+training:
+  epochs: 50
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: "adam"
+  loss_function: "binary_crossentropy"
+  validation_split: 0.2
+  early_stopping:
+    patience: 10
+    monitor: "val_loss"
+    restore_best_weights: true
+
+data:
+  n_samples: 2000
+  fault_rate: 0.15
+  noise_level: 0.05
+  test_size: 0.2
+  random_seed: 42
+  preprocessing:
+    normalize: true
+    scaler: "standard"
+
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "auc"]
+  threshold: 0.5
+  cross_validation:
+    enabled: false
+    folds: 5
+
+logging:
+  level: "INFO"
+  log_file: "logs/training.log"
+
+output:
+  model_path: "models/baseline_model.pth"
+  results_path: "assets/baseline_results.json"
+  plots_path: "assets/baseline_plots/"

@@ -1,0 +1,65 @@
+# Knowledge distillation configuration
+model:
+  type: "pytorch"
+  input_dim: 4
+  hidden_dims: [32, 16]
+  dropout_rate: 0.2
+  activation: "relu"
+
+compression:
+  type: "distillation"
+  temperature: 3.0
+  alpha: 0.7
+  student_hidden_dims: [16, 8]
+
+training:
+  epochs: 50
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: "adam"
+  loss_function: "binary_crossentropy"
+  validation_split: 0.2
+  early_stopping:
+    patience: 10
+    monitor: "val_loss"
+    restore_best_weights: true
+
+data:
+  n_samples: 2000
+  fault_rate: 0.15
+  noise_level: 0.05
+  test_size: 0.2
+  random_seed: 42
+  preprocessing:
+    normalize: true
+    scaler: "standard"
+
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "auc"]
+  threshold: 0.5
+  compare_with_baseline: true
+  edge_metrics:
+    latency: true
+    memory_usage: true
+    model_size: true
+    parameter_count: true
+
+deployment:
+  target_formats: ["onnx", "tflite"]
+  onnx:
+    opset_version: 11
+    optimize: true
+  tflite:
+    quantize: true
+    optimize: true
+
+logging:
+  level: "INFO"
+  log_file: "logs/distillation.log"
+
+output:
+  model_path: "models/distilled_model.pth"
+  onnx_path: "models/distilled_model.onnx"
+  tflite_path: "models/distilled_model.tflite"
+  results_path: "assets/distillation_results.json"
+  plots_path: "assets/distillation_plots/"
